@@ -28,17 +28,6 @@
 #' The parameters/slots `'current'` and `'target'` are named after the function \link[base]{all.equal.numeric}.
 #' 
 #' @examples 
-#' equiv()
-#' equiv(current = c(a = .6, b = 1.3) / 0)
-#' 
-#' equiv(current = c(a = .6, b = 1.3))
-#' 
-#' equiv(caption = 'Title', current = c(a = .6, b = 1.3))
-#' 
-#' equiv(current = c(a = .6, b = 1, c = 1.3), target = c(c = 1))
-#' 
-#' equiv(current = c(a = .6, b = 1.3, d = .9), target = c(b = 1, e = 1))
-#'
 #' cur = c(a=2e-3, b=2e-2, c=2e-1, d=2, e=2e1)
 #' targt = rnorm(n = length(cur), mean = cur, sd = cur/10)
 #' names(targt) = names(cur)
@@ -142,14 +131,6 @@ equiv <- \(
   ))
   
 }
-
-
-
-
-#' @rdname equiv-class
-#' @export
-setMethod(f = show, signature = 'equiv', definition = \(object) print.equiv(object))
-
 
 
 
