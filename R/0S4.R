@@ -16,8 +16,6 @@
 #' 
 #' @slot tol \link[base]{numeric} scalar, the tolerance, default value is `.Machine$double.eps`
 #' 
-#' @param object an \linkS4class{equiv} object
-#' 
 #' @references 
 #' \url{https://en.wikipedia.org/wiki/Bioequivalence}
 #' 
