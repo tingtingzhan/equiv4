@@ -10,9 +10,11 @@
 #' 
 #' @slot caption \link[base]{character} scalar
 #' 
-#' @slot current named \link[base]{numeric} \link[base]{vector} \eqn{x} without missing value.
+#' @slot .Data \link[base]{numeric} \link[base]{vector}, \eqn{x} without missing value
 #' 
-#' @slot target (optional) \link[base]{numeric} \link[base]{vector} \eqn{x_0} of the same \link[base]{length} as the slot `@current`
+#' @slot names \link[base]{names} of the slot `@.Data`
+#' 
+#' @slot target (optional) \link[base]{numeric} \link[base]{vector} \eqn{x_0}
 #' 
 #' @slot tol \link[base]{numeric} scalar, the tolerance, default value is `.Machine$double.eps`
 #' 
@@ -23,19 +25,19 @@
 #' 
 #' The parameter/slot `'caption'` is named after the function \link[flextable]{set_caption}. Another option is to use `title` as in the function \link[ggplot2]{labs}.
 #' 
-#' The parameters/slots `'current'` and `'target'` are named after the function \link[base]{all.equal.numeric}.
+#' The parameter/slot (`'current'` and) `'target'` are named after the function \link[base]{all.equal.numeric}.
 #' 
 #' @examples 
-#' cur = c(a=2e-3, b=2e-2, c=2e-1, d=2, e=2e1)
-#' targt = rnorm(n = length(cur), mean = cur, sd = cur/10)
-#' names(targt) = names(cur)
-#' equiv(current = cur)
-#' equiv(current = cur, target = targt)
+#' x = c(a=2e-3, b=2e-2, c=2e-1, d=2, e=2e1)
+#' targt = rnorm(n = length(x), mean = x, sd = x/10)
+#' names(targt) = names(x)
+#' x |> equiv()
+#' x |> equiv(target = targt)
 #' @keywords equivalence target tolerance
 #' @export
-setClass(Class = 'equiv', slots = c(
+setClass(Class = 'equiv', contains = 'numeric', slots = c(
   caption = 'character',
-  current = 'numeric',
+  names = 'character',
   target = 'numeric',
   tol = 'numeric'
 ), prototype = prototype(
@@ -43,92 +45,82 @@ setClass(Class = 'equiv', slots = c(
 ))
 
 
-if (FALSE) {
-  x = c(a = .6, b = 1.3) 
-  x |>
-    attr(which = 'names')
-  
-  setClass(Class = 'newcls', contains = 'numeric', slot = c(names = 'character', any = 'ANY'))
-  
-  # inherit directly from an atomic type via `contains`
-  z = new('newcls', x)
-  names(z) # as attr
-  z@.Data # names not here
-  names(z@.Data) = names(x) # names cannot be assigned
-  z@.Data # names still not here
-  
-  # explicit slot
-  new('newcls', any = x)@any # names are retained
-  
-  # therefore, must use an explicit slot `@current`
-}
+
+
+
+
+
 
 
 #' @rdname equiv-class
-#' @param caption,current,target,tol see **Slots**
+#' @param x \link[base]{numeric} \link[base]{vector}, to be converted to the slots `@.Data` and `@names`
+#' @param caption,target,tol see **Slots**
 #' @param ... additional parameters, currently of no use
 #' @export
 equiv <- \(
-  caption = character(),
-  current, 
+  x, 
   target = double(),
+  caption = character(),
   tol = .Machine$double.eps,
   ...
 ) {
   
   if (length(caption) > 1L) stop('`caption` length must <=1L')
   
-  if (missing(current)) return(new(Class = 'equiv'))
+  if (missing(x)) return(new(Class = 'equiv'))
   
-  if (any(id <- is.na(current))) current <- current[!id]
+  if (any(id <- is.na(x))) x <- x[!id]
   
-  if (all(is.infinite(current))) return(new(Class = 'equiv')) # divided by a total of 0
-
-  if (any(is.infinite(current))) stop('does not allow Inf in `current`')
+  if (all(is.infinite(x))) return(new(Class = 'equiv')) # divided by a total of 0
+  
+  if (any(is.infinite(x))) stop('does not allow Inf in `x`')
   
   if ((length(tol) != 1L) || is.na(tol)) stop('`tol` must be scalar')
-  if (any(id <- (abs(current) < tol))) current <- current[!id]
+  if (any(id <- (abs(x) < tol))) x <- x[!id]
   
-  if (any(id <- (current < 0))) current <- current[!id] # exception handling
+  if (any(id <- (x < 0))) x <- x[!id] # exception handling
   
-  nc <- length(current)
-  if (!nc) return(new(Class = 'equiv'))
+  nx <- length(x)
+  if (!nx) return(new(Class = 'equiv'))
   
-  nmc <- names(current)
-  if (!length(nmc) || anyNA(nmc) || !all(nzchar(nmc))) {
-    stop('`current` must be fully named')
+  nmx <- names(x)
+  if (!length(nmx) || anyNA(nmx) || !all(nzchar(nmx))) {
+    stop('`x` must be fully named')
   } 
   
   if (!length(target)) return(new(
     Class = 'equiv', 
-    caption = caption, 
-    current = current
+    x,
+    caption = caption
   ))
   
   nmt <- names(target)
   if (!length(nmt) || anyNA(nmt) || !all(nzchar(nmt))) stop('@target must be fully named')
   
-  if (!identical(nmt, nmc)) {
-    z <- current * NA_real_
-    nm <- intersect(nmc, nmt)
+  if (!identical(nmt, nmx)) {
+    z <- x * NA_real_
+    nm <- intersect(nmx, nmt)
     z[nm] <- target[nm]
     target <- z
   }
   
-  if (any(id <- (abs(current - 1) < .Machine$double.eps) & is.na(target))) {
-    current <- current[!id]
+  if (any(id <- (abs(x - 1) < .Machine$double.eps) & is.na(target))) {
+    x <- x[!id]
     target <- target[!id]
   }
   
   return(new(
     Class = 'equiv', 
+    x, 
     caption = caption, 
-    current = current, 
     target = target,
     tol = tol
   ))
   
 }
+
+
+
 
 
 

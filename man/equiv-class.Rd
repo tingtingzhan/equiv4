@@ -8,9 +8,9 @@
 \title{\linkS4class{equiv}}
 \usage{
 equiv(
-  caption = character(),
-  current,
+  x,
   target = double(),
+  caption = character(),
   tol = .Machine$double.eps,
   ...
 )
@@ -18,11 +18,13 @@ equiv(
 \S4method{show}{equiv}(object)
 }
 \arguments{
-\item{caption, current, target, tol}{see \strong{Slots}}
+\item{x}{\link[base]{numeric} \link[base]{vector}, to be converted to the slots \verb{@.Data} and \verb{@names}}
+
+\item{caption, target, tol}{see \strong{Slots}}
 
 \item{...}{additional parameters, currently of no use}
 
-\item{object}{an \linkS4class{equiv} object}
+\item{object}{see \strong{Usage}}
 }
 \description{
 An \code{S4} object to determine the equivalence(s) at a margin.
@@ -32,9 +34,11 @@ An \code{S4} object to determine the equivalence(s) at a margin.
 \describe{
 \item{\code{caption}}{\link[base]{character} scalar}
 
-\item{\code{current}}{named \link[base]{numeric} \link[base]{vector} \eqn{x} without missing value.}
+\item{\code{.Data}}{\link[base]{numeric} \link[base]{vector}, \eqn{x} without missing value}
 
-\item{\code{target}}{(optional) \link[base]{numeric} \link[base]{vector} \eqn{x_0} of the same \link[base]{length} as the slot \verb{@current}}
+\item{\code{names}}{\link[base]{names} of the slot \verb{@.Data}}
+
+\item{\code{target}}{(optional) \link[base]{numeric} \link[base]{vector} \eqn{x_0}}
 
 \item{\code{tol}}{\link[base]{numeric} scalar, the tolerance, default value is \code{.Machine$double.eps}}
 }}
@@ -42,14 +46,14 @@ An \code{S4} object to determine the equivalence(s) at a margin.
 \note{
 The parameter/slot \code{'caption'} is named after the function \link[flextable]{set_caption}. Another option is to use \code{title} as in the function \link[ggplot2]{labs}.
 
-The parameters/slots \code{'current'} and \code{'target'} are named after the function \link[base]{all.equal.numeric}.
+The parameter/slot (\code{'current'} and) \code{'target'} are named after the function \link[base]{all.equal.numeric}.
 }
 \examples{
-cur = c(a=2e-3, b=2e-2, c=2e-1, d=2, e=2e1)
-targt = rnorm(n = length(cur), mean = cur, sd = cur/10)
-names(targt) = names(cur)
-equiv(current = cur)
-equiv(current = cur, target = targt)
+x = c(a=2e-3, b=2e-2, c=2e-1, d=2, e=2e1)
+targt = rnorm(n = length(x), mean = x, sd = x/10)
+names(targt) = names(x)
+x |> equiv()
+x |> equiv(target = targt)
 }
 \references{
 \url{https://en.wikipedia.org/wiki/Bioequivalence}

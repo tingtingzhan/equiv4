@@ -32,7 +32,7 @@ equivlist <- \(...) {
 as.matrix.equivlist <- \(x, ...) {
   
   y1 <- x |>
-    lapply(FUN = \(i) i@current) |>
+    # lapply(FUN = \(i) i@current) |>
     do.call(what = rbind_by_name, args = _)
   if (!length(y1)) return(invisible())
   

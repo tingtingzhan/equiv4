@@ -4,9 +4,9 @@
 #' @export
 cut.equiv <- \(x, margin = 1.1, ...) {
   
-  if (!length(x@current) || !length(x@target)) return(invisible()) # exception handling
+  if (!length(x) || !length(x@target)) return(invisible()) # exception handling
   
-  (x@current/x@target) |> 
+  (x / x@target) |> 
     .bincode(
       breaks = c(0, 1/margin, margin, Inf),
       ...

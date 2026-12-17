@@ -25,7 +25,7 @@ print.equiv <- \(x, fmt_caption = '%s', ...) {
 
 
 #' @rdname equiv-class
-#' @param object an \linkS4class{equiv} object
+#' @param object see **Usage**
 #' @export
 setMethod(f = show, signature = 'equiv', definition = \(object) print.equiv(object))
 
